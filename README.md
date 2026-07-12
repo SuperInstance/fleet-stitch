@@ -8,10 +8,10 @@ Latent space translation lets models share thoughts at the vector level.
 But learned latent spaces drift, are model-specific, and are black boxes.
 
 The Eisenstein constraint manifold is:
-- Mathematically defined (not learned)
-- Deterministic (same activations → same manifold point)
+- Mathematically defined (the lattice itself is not learned; the affine map *to* it is fit by least squares)
+- Deterministic after fitting (same fitted projector + same activations → same manifold point). Pass `seed=` at construction for a reproducible fit from random init
 - Cross-model (any model can project to it)
-- Discrete (integer arithmetic, no float drift)
+- Discrete (outputs are integer Eisenstein coordinates)
 - Interpretable (every point has algebraic meaning)
 
 ## How It Works
@@ -29,13 +29,15 @@ Model A activations (4096-dim)
     → Model B continues reasoning
 ```
 
-## Composable With
+## Composable With (external/planned integrations)
 - casting-call-gpu (Oracle1): voice signatures → manifold coordinates
 - plato-vector-persistence: store manifold points alongside embeddings
-- fleet-constraint-kernel: GPU-accelerated batch projection
+- fleet-constraint-kernel: GPU-accelerated batch projection (note: `fleet-stitch` itself ships a NumPy CPU backend; the GPU path is provided externally by this package, not bundled)
 - temporal-flux: T_SNAP opcode snaps manifold projections
 - physics-clock: temporal dimensions on manifold points
 - insight-cfp-bridge: share manifold discoveries as FLUX tiles
+
+> These are separate packages and not verified by this repo's test suite.
 
 ## Install
 ```bash

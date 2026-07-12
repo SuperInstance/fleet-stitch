@@ -5,9 +5,10 @@ class StitchRegistry:
     """
     Registry of pre-computed stitching matrices between model pairs.
 
-    Stores affine transforms keyed by (source_model, target_model, layer_depth).
-    When two models need to communicate, look up the stitching matrix
-    and project through it.
+    Stores projectors keyed by ``(source_model, target_model)``. The stitch
+    path routes activations through the manifold: ``source -> 'manifold'``
+    then ``'manifold' -> target``. When two models need to communicate, look
+    up the projectors for each leg and project through them.
     """
 
     def __init__(self):
@@ -30,6 +31,10 @@ class StitchRegistry:
         """
         Project from source model's space to target model's space
         via the constraint manifold.
+
+        Requires two registered legs: ``(source_model, 'manifold')`` and
+        ``('manifold', target_model)``. Returns ``None`` if either leg is
+        missing (call :meth:`can_stitch` to detect this up front).
         """
         source_to_manifold = self.get(source_model, 'manifold')
         manifold_to_target = self.get('manifold', target_model)
