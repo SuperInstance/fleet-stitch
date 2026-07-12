@@ -62,4 +62,4 @@ target_activations = registry.stitch('model_a', 'model_b', source_activations)
 ```
 
 ## License
-Apache 2.0
+MIT (see [LICENSE](LICENSE))
