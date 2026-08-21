@@ -33,6 +33,22 @@ jobs:
             BLOCKED=1
           fi
           
+          # Check for committed egg-info metadata dirs (build artifacts, never tracked)
+          if find . -name '*.egg-info' -not -path './.git/*' | grep -q .; then
+            echo "❌ *.egg-info directories found!"
+            find . -name '*.egg-info' -not -path './.git/*'
+            BLOCKED=1
+          fi
+          
+          # Catch-all: fail if anything ignored by .gitignore is tracked in git.
+          # This survives artifact renames/regenerations the per-pattern checks above miss.
+          TRACKED_IGNORED=$(git ls-files -i -c --exclude-standard || true)
+          if [ -n "$TRACKED_IGNORED" ]; then
+            echo "❌ Gitignored files are tracked in git:"
+            echo "$TRACKED_IGNORED"
+            BLOCKED=1
+          fi
+          
           if [ "$BLOCKED" = "1" ]; then
             echo ""
             echo "🔥 Clean code check FAILED — remove blocked files and commit again."

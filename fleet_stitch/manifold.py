@@ -9,7 +9,8 @@ This module provides:
 1. Affine transforms from model activation space → constraint manifold
 2. Inverse transforms from constraint manifold → model activation space
 3. Manifold-aware similarity (hexagonal distance, not Euclidean)
-4. Batch projection for GPU-accelerated fleet communication
+4. Batched projection (NumPy CPU; a GPU backend is a planned external
+   integration point, e.g. fleet-constraint-kernel, and is not shipped here)
 """
 import numpy as np
 
@@ -26,13 +27,19 @@ class ManifoldProjector:
     - Position encodes constraint state
     - Distance encodes semantic similarity
     - Norm encodes constraint satisfaction margin
+
+    Reproducibility: ``W`` is drawn from an unseeded RNG by default, so two
+    projectors differ *before* fitting. Pass ``seed`` to make construction
+    reproducible. After :meth:`fit`, :meth:`project` is fully deterministic
+    for a fixed ``W``/``b`` (no randomness in the projection path).
     """
 
-    def __init__(self, input_dim, manifold_radius=256):
+    def __init__(self, input_dim, manifold_radius=256, seed=None):
         self.input_dim = input_dim
         self.manifold_radius = manifold_radius
+        rng = np.random.default_rng(seed)
         # Weight matrix: input_dim × 2 (project to 2D Eisenstein plane)
-        self.W = np.random.randn(input_dim, 2) * 0.01
+        self.W = rng.standard_normal((input_dim, 2)) * 0.01
         self.b = np.zeros(2)
         self.fitted = False
 
